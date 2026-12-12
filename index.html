@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SavoryHub | Restaurant Management Dashboard</title>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      --bg-body: #f4f6fb;
+      --bg-surface: #ffffff;
+      --bg-sidebar: #111827;
+      --bg-sidebar-hover: #1f2937;
+      --primary: #ff5722;
+      --primary-light: #fff0eb;
+      --primary-hover: #e64a19;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --text-light: #9ca3af;
+      --border-color: #e5e7eb;
+      --success: #10b981;
+      --success-bg: #d1fae5;
+      --warning: #f59e0b;
+      --warning-bg: #fef3c7;
+      --info: #3b82f6;
+      --info-bg: #dbeafe;
+      --purple: #8b5cf6;
+      --purple-bg: #ede9fe;
+      --danger: #ef4444;
+      --danger-bg: #fee2e2;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 12px -2px rgba(17, 24, 39, 0.07);
+      --shadow-lg: 0 12px 24px -4px rgba(17, 24, 39, 0.12);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --sidebar-width: 260px;
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      width: var(--sidebar-width);
+      background-color: var(--bg-sidebar);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      z-index: 1000;
+      transition: var(--transition);
+    }
+
+    .sidebar-header {
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .logo-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), #ff8a65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(255, 87, 34, 0.35);
+      flex-shrink: 0;
+    }
+
+    .logo-text h2 {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .logo-text span {
+      font-size: 11px;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .sidebar-nav {
+      padding: 20px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .nav-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--text-light);
+      padding: 8px 12px 4px;
+      font-weight: 700;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 16px;
+      border-radius: var(--radius-sm);
+      color: #d1d5db;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14.5px;
+      transition: var(--transition);
+    }
+
+    .nav-link-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-link i {
+      width: 20px;
+      text-align: center;
+      font-size: 16px;
+    }
+
+    .nav-link:hover {
+      background-color: var(--bg-sidebar-hover);
+      color: #ffffff;
+      transform: translateX(3px);
+    }
+
+    .nav-link.active {
+      background: linear-gradient(90deg, var(--primary), #ff7043);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(255, 87, 34, 0.35);
+    }
+
+    .cart-badge {
+      background-color: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 20px;
+    }
+
+    .nav-link.active .cart-badge {
+      background-color: #ffffff;
+      color: var(--primary);
+    }
+
+    .sidebar-footer {
+      padding: 18px 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+      color: var(--text-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #34d399;
+      font-weight: 600;
+    }
+
+    .status-dot::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #34d399;
+      box-shadow: 0 0 8px #34d399;
+    }
+
+    /* Main Content */
+    .main-wrapper {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      padding: 28px 32px;
+      transition: var(--transition);
+      width: calc(100% - var(--sidebar-width));
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .menu-toggle {
+      display: none;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-sm);
+      font-size: 18px;
+      color: var(--text-main);
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .page-title h1 {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.4px;
+    }
+
+    .page-title p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .date-pill {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: var(--transition);
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(255, 87, 34, 0.25);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-outline:hover {
+      background-color: #f9fafb;
+      border-color: #d1d5db;
+    }
+
+    /* Statistics Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background-color: var(--bg-surface);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .stat-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .stat-value {
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+    }
+
+    .stat-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .icon-sales { background: var(--primary-light); color: var(--primary); }
+    .icon-orders { background: var(--info-bg); color: var(--info); }
+    .icon-products { background: var(--purple-bg); color: var(--purple); }
+    .icon-pending { background: var(--warning-bg); color: var(--warning); }
+    .icon-completed { background: var(--success-bg); color: var(--success); }
+
+    /* Charts & Popular Grid */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 22px;
+      margin-bottom: 28px;
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      padding: 22px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title h3 {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .card-title p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .chart-metrics {
+      display: flex;
+      gap: 16px;
+    }
+
+    .metric-pill {
+      background: #f9fafb;
+      border: 1px solid var(--border-color);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+    }
+
+    .metric-pill span {
+      color: var(--text-muted);
+      display: block;
+      font-size: 11px;
+    }
+
+    .metric-pill strong {
+      color: var(--text-main);
+      font-size: 13.5px;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 295px;
+      width: 100%;
+    }
+
+    /* Popular Products List */
+    .popular-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .popular-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background-color: #f9fafb;
+      border: 1px solid transparent;
+      transition: var(--transition);
+    }
+
+    .popular-item:hover {
+      background-color: #ffffff;
+      border-color: var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .popular-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .popular-rank {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background-color: var(--primary-light);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .popular-img {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background-color: #e5e7eb;
+    }
+
+    .popular-info {
+      min-width: 0;
+    }
+
+    .popular-info h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .popular-info span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .popular-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .popular-sold {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: block;
+    }
+
+    .popular-rev {
+      font-size: 11.5px;
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    /* Recent Orders Table */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      background-color: #f9fafb;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border-color);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 13.5px;
+      color: var(--text-main);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      transition: var(--transition);
+    }
+
+    tbody tr:hover {
+      background-color: #f9fafb;
+    }
+
+    .order-id {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge-pending { background: var(--warning-bg); color: #b45309; }
+    .badge-preparing { background: var(--info-bg); color: #1d4ed8; }
+    .badge-ready { background: var(--purple-bg); color: #6d28d9; }
+    .badge-completed { background: var(--success-bg); color: #047857; }
+    .badge-cancelled { background: var(--danger-bg); color: #b91c1c; }
+
+    .action-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: #ffffff;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-icon:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--primary-light);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state i {
+      font-size: 36px;
+      color: #d1d5db;
+      margin-bottom: 10px;
+    }
+
+    .empty-state p {
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 20px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 540px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: slideUp 0.25s ease;
+    }
+
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      background: #f3f4f6;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 15px;
+      transition: var(--transition);
+    }
+
+    .modal-close:hover {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .modal-body {
+      padding: 22px 24px;
+      max-height: 75vh;
+      overflow-y: auto;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      background: #f9fafb;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 18px;
+      font-size: 13px;
+    }
+
+    .detail-grid div span {
+      display: block;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      margin-bottom: 2px;
+    }
+
+    .modal-items-list {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      margin-bottom: 16px;
+    }
+
+    .modal-item-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 13.5px;
+    }
+
+    .modal-item-row:last-child {
+      border-bottom: none;
+    }
+
+    .modal-totals {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13.5px;
+      border-top: 1px dashed var(--border-color);
+      padding-top: 12px;
+    }
+
+    .modal-totals div {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .modal-totals .grand-total {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 4px;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 900;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1280px) {
+      .stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .analytics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .sidebar-backdrop.open {
+        display: block;
+      }
+      .main-wrapper {
+        margin-left: 0;
+        width: 100%;
+        padding: 20px 16px;
+      }
+      .menu-toggle {
+        display: inline-flex;
+      }
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 540px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Backdrop -->
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-icon">
+        <i class="fa-solid fa-utensils"></i>
+      </div>
+      <div class="logo-text">
+        <h2 id="brandName">SavoryHub</h2>
+        <span>Restaurant POS</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-label">Main Menu</div>
+      <a href="index.html" class="nav-link active">
+        <span class="nav-link-left">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Dashboard</span>
+        </span>
+      </a>
+      <a href="menu.html" class="nav-link">
+        <span class="nav-link-left">
+          <i class="fa-solid fa-burger"></i>
+          <span>Menu</span>
+        </span>
+      </a>
+      <a href="chart.html" class="nav-link">
+        <span class="nav-link-left">
+          <i class="fa-solid fa-cart-shopping"></i>
+          <span>Orders / Cart</span>
+        </span>
+        <span class="cart-badge" id="sidebarCartCount">0</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <span class="status-dot">System Online</span>
+      <span>EGP Currency</span>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-wrapper">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle Sidebar">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div class="page-title">
+          <h1>Dashboard Overview</h1>
+          <p>Real-time restaurant performance, revenue analytics, and order tracking</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="date-pill">
+          <i class="fa-regular fa-calendar"></i>
+          <span id="currentDateDisplay"></span>
+        </div>
+        <a href="menu.html" class="btn btn-primary">
+          <i class="fa-solid fa-plus"></i>
+          <span>New Order</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Statistics Cards -->
+    <section class="stats-grid">
+      <article class="stat-card">
+        <div class="stat-top">
+          <span class="stat-label">Total Sales</span>
+          <div class="stat-icon icon-sales">
+            <i class="fa-solid fa-sack-dollar"></i>
+          </div>
+        </div>
+        <div class="stat-value" id="statTotalSales">0.00 EGP</div>
+        <div class="stat-sub">Valid non-cancelled orders</div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-top">
+          <span class="stat-label">Total Orders</span>
+          <div class="stat-icon icon-orders">
+            <i class="fa-solid fa-receipt"></i>
+          </div>
+        </div>
+        <div class="stat-value" id="statTotalOrders">0</div>
+        <div class="stat-sub">All recorded orders</div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-top">
+          <span class="stat-label">Total Products</span>
+          <div class="stat-icon icon-products">
+            <i class="fa-solid fa-bowl-food"></i>
+          </div>
+        </div>
+        <div class="stat-value" id="statTotalProducts">0</div>
+        <div class="stat-sub" id="statAvailableSub">0 available in menu</div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-top">
+          <span class="stat-label">Pending Orders</span>
+          <div class="stat-icon icon-pending">
+            <i class="fa-solid fa-clock"></i>
+          </div>
+        </div>
+        <div class="stat-value" id="statPendingOrders">0</div>
+        <div class="stat-sub">Awaiting kitchen completion</div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-top">
+          <span class="stat-label">Completed Orders</span>
+          <div class="stat-icon icon-completed">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+        </div>
+        <div class="stat-value" id="statCompletedOrders">0</div>
+        <div class="stat-sub">Successfully delivered/served</div>
+      </article>
+    </section>
+
+    <!-- Sales Overview Chart & Popular Products -->
+    <section class="analytics-grid">
+      <!-- Sales Chart -->
+      <article class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <h3>Sales Overview & Trends</h3>
+            <p>Daily sales performance & revenue breakdown (Last 7 Days)</p>
+          </div>
+          <div class="chart-metrics">
+            <div class="metric-pill">
+              <span>Today's Sales</span>
+              <strong id="todaySalesMetric">0.00 EGP</strong>
+            </div>
+            <div class="metric-pill">
+              <span>Total Revenue</span>
+              <strong id="totalRevenueMetric">0.00 EGP</strong>
+            </div>
+          </div>
+        </div>
+        <div class="chart-container">
+          <canvas id="salesChart"></canvas>
+        </div>
+      </article>
+
+      <!-- Popular Products -->
+      <article class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <h3>Popular Products</h3>
+            <p>Top selling items from real orders</p>
+          </div>
+          <a href="menu.html" class="btn btn-outline" style="padding: 6px 12px; font-size: 12px;">View Menu</a>
+        </div>
+        <div class="popular-list" id="popularProductsList">
+          <!-- Populated dynamically -->
+        </div>
+      </article>
+    </section>
+
+    <!-- Recent Orders Table -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <h3>Recent Orders</h3>
+          <p>Latest customer orders and quick status overview</p>
+        </div>
+        <a href="chart.html" class="btn btn-outline" style="padding: 8px 14px; font-size: 12.5px;">
+          <span>Manage All Orders</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </a>
+      </div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer Name</th>
+              <th>Order Date</th>
+              <th>Total Amount</th>
+              <th>Order Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="recentOrdersBody">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Order Details Modal -->
+  <div class="modal-overlay" id="orderModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalOrderTitle">Order Details</h3>
+        <button class="modal-close" id="closeOrderModal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body" id="modalOrderBody">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       SHARED LOCALSTORAGE KEYS & INITIALIZATION (Consistent Across All 3 Pages)
+       ========================================================================== */
+    const STORAGE_KEYS = {
+      PRODUCTS: 'restaurant_products',
+      CART: 'restaurant_cart',
+      ORDERS: 'restaurant_orders',
+      SETTINGS: 'restaurant_settings'
+    };
+
+    const DEFAULT_SETTINGS = {
+      restaurantName: 'SavoryHub',
+      currency: 'EGP',
+      taxRate: 14, // 14% VAT in Egypt
+      deliveryFee: 35
+    };
+
+    const DEFAULT_PRODUCTS = [
+      {
+        id: 'PRD-1001',
+        name: 'Classic Double Smash Burger',
+        description: 'Two juicy beef patties, aged cheddar cheese, caramelized onions, pickles, and signature smoky sauce.',
+        category: 'Burgers',
+        price: 185,
+        imageUrl: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80',
+        availability: true
+      },
+      {
+        id: 'PRD-1002',
+        name: 'Truffle Mushroom Burger',
+        description: 'Grilled prime beef patty topped with roasted wild mushrooms, Swiss cheese, and creamy truffle aioli.',
+        category: 'Burgers',
+        price: 210,
+        imageUrl: 'https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=600&q=80',
+        availability: true
+      },
+      {
+        id: 'PRD-1003',
+        name: 'Margherita Napoletana Pizza',
+        description: 'Wood-fired sourdough crust, San Marzano tomato sauce, fresh buffalo mozzarella, and sweet basil.',
+        category: 'Pizza',
+        price: 165,
+        imageUrl: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=600&q=80',
+        availability: true
+      },
+      {
+        id: 'PRD-1004',
+        name: 'Spicy Pepperoni Feast Pizza',
+        description: 'Loaded with crispy beef pepperoni, mozzarella blend, oregano, and chili honey drizzle.',
+        category: 'Pizza',
+        price: 220,
+        imageUrl: 'https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=600&q=80',
+        availability: true
+      },
+      {
+        id: 'PRD-1005',
+        name: 'Chicken Alfredo Fettuccine',
+        description: 'Silky parmesan cream sauce tossed with fettuccine pasta, grilled herb chicken breast, and parsley.',
+        category: 'Pasta',
+        price: 195,
+        imageUrl: 'https://images.unsplash.com/photo-1645112411341-6c4fd023714a?auto=format&fit=crop&w=600&q=80',
+        availability: true
+      },
+      {
+        id: 'PRD-1006',
+        name: 'Grilled Ribeye Steak Meal',
+        description: '300g tender ribeye steak served with garlic mashed potatoes, sautéed vegetables, and peppercorn sauce.',
+        category: 'Meals',
+        price: 420,
+        imageUrl: 'https://images.unsplash.com/photo-1600891964092-4316c288032e?auto=format&fit=crop&w=600&q=80',
+        availability: true
+      },
+      {
+        id: 'PRD-1007',
+        name: 'Crispy Mozzarella Sticks',
+        description: 'Golden breaded mozzarella sticks served warm with zesty marinara dipping sauce.',
+        category: 'Appetizers',
+        price: 95,
+        imageUrl: 'https://images.unsplash.com/photo-1531749668029-2db88e4276c7?auto=format&fit=crop&w=600&q=80',
+        availability: true
+      },
+      {
+        id: 'PRD-1008',
+        name: 'Molten Chocolate Lava Cake',
+        description: 'Warm dark chocolate cake with a gooey molten center, topped with vanilla bean ice cream.',
+        category: 'Desserts',
+        price: 115,
+        imageUrl: 'https://images.unsplash.com/photo-1624353365286-3f8d62daad51?auto=format&fit=crop&w=600&q=80',
+        availability: true
+      },
+      {
+        id: 'PRD-1009',
+        name: 'Fresh Mint Lemonade',
+        description: 'Chilled freshly squeezed lemon juice blended with garden mint leaves and crushed ice.',
+        category: 'Drinks',
+        price: 55,
+        imageUrl: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=600&q=80',
+        availability: true
+      }
+    ];
+
+    function initStorage() {
+      if (!localStorage.getItem(STORAGE_KEYS.SETTINGS)) {
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(DEFAULT_SETTINGS));
+      }
+      if (!localStorage.getItem(STORAGE_KEYS.PRODUCTS)) {
+        localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(DEFAULT_PRODUCTS));
+      }
+      if (!localStorage.getItem(STORAGE_KEYS.CART)) {
+        localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify([]));
+      }
+      if (!localStorage.getItem(STORAGE_KEYS.ORDERS)) {
+        localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify([]));
+      }
+    }
+
+    function getProducts() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.PRODUCTS)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function getCart() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.CART)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function getOrders() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function getSettings() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS)) || DEFAULT_SETTINGS;
+      } catch {
+        return DEFAULT_SETTINGS;
+      }
+    }
+
+    /* ==========================================================================
+       DASHBOARD LOGIC & RENDERING
+       ========================================================================== */
+    let salesChartInstance = null;
+
+    function formatCurrency(amount) {
+      const settings = getSettings();
+      return `${Number(amount || 0).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      })} ${settings.currency || 'EGP'}`;
+    }
+
+    function formatDate(dateString) {
+      const date = new Date(dateString);
+      if (isNaN(date.getTime())) return dateString;
+      return date.toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function updateCartBadge() {
+      const cart = getCart();
+      const totalItems = cart.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+      document.getElementById('sidebarCartCount').textContent = totalItems;
+    }
+
+    function renderStatistics() {
+      const products = getProducts();
+      const orders = getOrders();
+
+      // Exclude Cancelled orders from Total Sales
+      const validOrders = orders.filter(o => o.status !== 'Cancelled');
+      const totalSales = validOrders.reduce((sum, o) => sum + (Number(o.finalTotal) || 0), 0);
+      const totalOrders = orders.length;
+      const totalProducts = products.length;
+      const availableProducts = products.filter(p => p.availability).length;
+      const pendingOrders = orders.filter(o => o.status === 'Pending' || o.status === 'Preparing' || o.status === 'Ready').length;
+      const completedOrders = orders.filter(o => o.status === 'Completed').length;
+
+      document.getElementById('statTotalSales').textContent = formatCurrency(totalSales);
+      document.getElementById('statTotalOrders').textContent = totalOrders;
+      document.getElementById('statTotalProducts').textContent = totalProducts;
+      document.getElementById('statAvailableSub').textContent = `${availableProducts} available in menu`;
+      document.getElementById('statPendingOrders').textContent = pendingOrders;
+      document.getElementById('statCompletedOrders').textContent = completedOrders;
+
+      // Today's sales metric
+      const todayKey = new Date().toISOString().split('T')[0];
+      const todaySales = validOrders
+        .filter(o => (o.date || '').startsWith(todayKey))
+        .reduce((sum, o) => sum + (Number(o.finalTotal) || 0), 0);
+
+      document.getElementById('todaySalesMetric').textContent = formatCurrency(todaySales);
+      document.getElementById('totalRevenueMetric').textContent = formatCurrency(totalSales);
+    }
+
+    function renderSalesChart() {
+      const orders = getOrders().filter(o => o.status !== 'Cancelled');
+      const ctx = document.getElementById('salesChart').getContext('2d');
+
+      // Generate last 7 days labels & keys
+      const labels = [];
+      const dailyTotals = [];
+      const dailyCounts = [];
+
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const isoDate = d.toISOString().split('T')[0];
+        const label = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+        labels.push(label);
+
+        const dayOrders = orders.filter(o => (o.date || '').startsWith(isoDate));
+        const dayRevenue = dayOrders.reduce((sum, o) => sum + (Number(o.finalTotal) || 0), 0);
+        dailyTotals.push(dayRevenue);
+        dailyCounts.push(dayOrders.length);
+      }
+
+      if (salesChartInstance) {
+        salesChartInstance.destroy();
+      }
+
+      const gradient = ctx.createLinearGradient(0, 0, 0, 290);
+      gradient.addColorStop(0, 'rgba(255, 87, 34, 0.28)');
+      gradient.addColorStop(1, 'rgba(255, 87, 34, 0.0)');
+
+      salesChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: 'Daily Sales (EGP)',
+              data: dailyTotals,
+              borderColor: '#ff5722',
+              backgroundColor: gradient,
+              borderWidth: 3,
+              pointBackgroundColor: '#ffffff',
+              pointBorderColor: '#ff5722',
+              pointBorderWidth: 2.5,
+              pointRadius: 5,
+              pointHoverRadius: 7,
+              fill: true,
+              tension: 0.38
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            mode: 'index',
+            intersect: false
+          },
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              backgroundColor: '#111827',
+              titleFont: { family: 'Plus Jakarta Sans', size: 13 },
+              bodyFont: { family: 'Plus Jakarta Sans', size: 13 },
+              padding: 12,
+              cornerRadius: 8,
+              callbacks: {
+                label: function(context) {
+                  const idx = context.dataIndex;
+                  const val = context.parsed.y || 0;
+                  const count = dailyCounts[idx] || 0;
+                  return [
+                    ` Revenue: ${val.toLocaleString('en-US', { minimumFractionDigits: 2 })} EGP`,
+                    ` Orders: ${count}`
+                  ];
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: {
+                color: '#6b7280',
+                font: { family: 'Plus Jakarta Sans', size: 11.5 }
+              }
+            },
+            y: {
+              beginAtZero: true,
+              border: { display: false },
+              grid: { color: '#f3f4f6' },
+              ticks: {
+                color: '#6b7280',
+                font: { family: 'Plus Jakarta Sans', size: 11.5 },
+                callback: function(value) {
+                  return value + ' EGP';
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderPopularProducts() {
+      const container = document.getElementById('popularProductsList');
+      const orders = getOrders().filter(o => o.status !== 'Cancelled');
+      const products = getProducts();
+
+      // Aggregate quantities sold per product from actual orders
+      const salesMap = {};
+      orders.forEach(order => {
+        if (Array.isArray(order.items)) {
+          order.items.forEach(item => {
+            const key = item.productId || item.name;
+            if (!salesMap[key]) {
+              salesMap[key] = {
+                productId: item.productId,
+                name: item.name,
+                qty: 0,
+                revenue: 0
+              };
+            }
+            const qty = Number(item.quantity) || 0;
+            const price = Number(item.price) || 0;
+            salesMap[key].qty += qty;
+            salesMap[key].revenue += qty * price;
+          });
+        }
+      });
+
+      const sortedPopular = Object.values(salesMap)
+        .sort((a, b) => b.qty - a.qty)
+        .slice(0, 4);
+
+      if (sortedPopular.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state" style="padding: 28px 12px;">
+            <i class="fa-solid fa-fire-flame-curved"></i>
+            <p>No sales data recorded yet.<br>Complete orders from the menu to see top products.</p>
+            <a href="menu.html" class="btn btn-primary" style="font-size: 12.5px; padding: 8px 14px;">Go to Menu</a>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = sortedPopular.map((item, index) => {
+        const matchedProduct = products.find(p => p.id === item.productId || p.name === item.name);
+        const imgUrl = matchedProduct?.imageUrl || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=200&q=80';
+        const category = matchedProduct?.category || 'Menu Item';
+
+        return `
+          <div class="popular-item">
+            <div class="popular-left">
+              <span class="popular-rank">#${index + 1}</span>
+              <img src="${imgUrl}" alt="${item.name}" class="popular-img" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=200&q=80'">
+              <div class="popular-info">
+                <h4>${item.name}</h4>
+                <span>${category}</span>
+              </div>
+            </div>
+            <div class="popular-right">
+              <span class="popular-sold">${item.qty} sold</span>
+              <span class="popular-rev">${formatCurrency(item.revenue)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function getStatusBadgeClass(status) {
+      switch ((status || '').toLowerCase()) {
+        case 'completed': return 'badge-completed';
+        case 'preparing': return 'badge-preparing';
+        case 'ready': return 'badge-ready';
+        case 'cancelled': return 'badge-cancelled';
+        default: return 'badge-pending';
+      }
+    }
+
+    function renderRecentOrders() {
+      const tbody = document.getElementById('recentOrdersBody');
+      const orders = getOrders()
+        .slice()
+        .sort((a, b) => new Date(b.date) - new Date(a.date))
+        .slice(0, 7);
+
+      if (orders.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6">
+              <div class="empty-state">
+                <i class="fa-solid fa-receipt"></i>
+                <p>No orders placed yet. Start taking customer orders from the Menu page.</p>
+                <a href="menu.html" class="btn btn-primary">Browse Menu</a>
+              </div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = orders.map(order => {
+        const customerName = order.customer?.name || 'Walk-in Customer';
+        const status = order.status || 'Pending';
+        return `
+          <tr>
+            <td class="order-id">${order.orderId}</td>
+            <td><strong>${customerName}</strong></td>
+            <td>${formatDate(order.date)}</td>
+            <td><strong>${formatCurrency(order.finalTotal)}</strong></td>
+            <td><span class="badge ${getStatusBadgeClass(status)}">${status}</span></td>
+            <td>
+              <div class="action-btns">
+                <button class="btn-icon" title="View Order Details" onclick="viewOrderDetails('${order.orderId}')">
+                  <i class="fa-solid fa-eye"></i>
+                </button>
+                <a href="chart.html" class="btn-icon" title="Manage in Orders Page">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </a>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function viewOrderDetails(orderId) {
+      const orders = getOrders();
+      const order = orders.find(o => o.orderId === orderId);
+      if (!order) return;
+
+      document.getElementById('modalOrderTitle').textContent = `Order ${order.orderId}`;
+
+      const itemsHtml = (order.items || []).map(item => `
+        <div class="modal-item-row">
+          <span><strong>${item.quantity}x</strong> ${item.name}</span>
+          <span>${formatCurrency((item.price || 0) * (item.quantity || 0))}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('modalOrderBody').innerHTML = `
+        <div class="detail-grid">
+          <div>
+            <span>Customer Name</span>
+            <strong>${order.customer?.name || 'N/A'}</strong>
+          </div>
+          <div>
+            <span>Phone Number</span>
+            <strong>${order.customer?.phone || 'N/A'}</strong>
+          </div>
+          <div>
+            <span>Order Type</span>
+            <strong>${order.customer?.orderType || 'Delivery'}</strong>
+          </div>
+          <div>
+            <span>Status</span>
+            <span class="badge ${getStatusBadgeClass(order.status)}">${order.status}</span>
+          </div>
+          <div style="grid-column: 1 / -1;">
+            <span>Delivery Address</span>
+            <strong>${order.customer?.address || 'Pickup at Restaurant'}</strong>
+          </div>
+          ${order.customer?.notes ? `
+            <div style="grid-column: 1 / -1;">
+              <span>Notes</span>
+              <strong>${order.customer.notes}</strong>
+            </div>
+          ` : ''}
+        </div>
+
+        <h4 style="font-size: 13.5px; margin-bottom: 8px;">Ordered Items</h4>
+        <div class="modal-items-list">
+          ${itemsHtml || '<div class="modal-item-row">No items recorded</div>'}
+        </div>
+
+        <div class="modal-totals">
+          <div>
+            <span>Subtotal</span>
+            <span>${formatCurrency(order.subtotal)}</span>
+          </div>
+          <div>
+            <span>Tax</span>
+            <span>${formatCurrency(order.tax)}</span>
+          </div>
+          <div>
+            <span>Discount</span>
+            <span>- ${formatCurrency(order.discount || 0)}</span>
+          </div>
+          <div class="grand-total">
+            <span>Final Total</span>
+            <span>${formatCurrency(order.finalTotal)}</span>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('orderModal').classList.add('open');
+    }
+
+    function refreshDashboard() {
+      const settings = getSettings();
+      document.getElementById('brandName').textContent = settings.restaurantName || 'SavoryHub';
+      updateCartBadge();
+      renderStatistics();
+      renderSalesChart();
+      renderPopularProducts();
+      renderRecentOrders();
+    }
+
+    // Event Listeners
+    document.addEventListener('DOMContentLoaded', () => {
+      initStorage();
+
+      // Set current date pill
+      const now = new Date();
+      document.getElementById('currentDateDisplay').textContent = now.toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      });
+
+      refreshDashboard();
+
+      // Mobile Sidebar Toggle
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      document.getElementById('menuToggle').addEventListener('click', () => {
+        sidebar.classList.toggle('open');
+        backdrop.classList.toggle('open');
+      });
+      backdrop.addEventListener('click', () => {
+        sidebar.classList.remove('open');
+        backdrop.classList.remove('open');
+      });
+
+      // Modal Close
+      const orderModal = document.getElementById('orderModal');
+      document.getElementById('closeOrderModal').addEventListener('click', () => {
+        orderModal.classList.remove('open');
+      });
+      orderModal.addEventListener('click', (e) => {
+        if (e.target === orderModal) orderModal.classList.remove('open');
+      });
+
+      // Sync automatically if LocalStorage changes in another tab
+      window.addEventListener('storage', () => {
+        refreshDashboard();
+      });
+    });
+  </script>
+</body>
+</html>
